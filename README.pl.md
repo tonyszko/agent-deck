@@ -2,6 +2,10 @@
 
 Lokalny monitor sesji na Stream Deck Original V2 (USB 0FD9:006D, 5 × 3). Pakiety zawierają interpreter i panel. Zachowaj katalog _internal obok programu.
 
+## Pobierz najnowsze wydanie
+
+[Windows x64 ZIP](https://github.com/tonyszko/agent-deck/releases/latest/download/AgentDeck-Windows-x64.zip) · [Instalator Omarchy x86_64](https://github.com/tonyszko/agent-deck/releases/latest/download/AgentDeck-Omarchy-x64.run) · [Sumy SHA-256](https://github.com/tonyszko/agent-deck/releases/latest/download/AgentDeck-SHA256SUMS.txt)
+
 ## Uruchomienie
 
 Wersja 0.8 dodaje [Usage Monitor](docs/usage.md). Na pojedynczej stronie sesji skrajne klawisze dolnego rzędu otwierają limity Codexa i Claude Code. Przy wielu stronach przytrzymaj Settings przez 650 ms. [Otwórz limity w panelu](http://127.0.0.1:8765/#usage).

@@ -17,6 +17,6 @@ Claude Code przekazuje dane przez [statusLine](https://code.claude.com/docs/en/s
 
 ## Tailscale
 
-Oba komputery wymagają wersji 0.8. Na linux-pc uruchom jako użytkownik pulpitu `bash AgentDeck-Omarchy-0.8.0-x64.run windows-pc`. Po aktualizacji sprawdź komunikat Usage sync connected w panelu Usage. Wersja 0.7 nadal wymienia sesje. Wymiana nie zawiera treści rozmów ani danych logowania. Liczniki, znaczniki czasu, rozmiar i procent kontekstu, skrót ID sesji oraz opcjonalny alias są dostępne sparowanemu urządzeniu.
+Oba komputery wymagają wersji 0.8. Na linux-pc uruchom jako użytkownik pulpitu `bash AgentDeck-Omarchy-x64.run windows-pc`. Po aktualizacji sprawdź komunikat Usage sync connected w panelu Usage. Wersja 0.7 nadal wymienia sesje. Wymiana nie zawiera treści rozmów ani danych logowania. Liczniki, znaczniki czasu, rozmiar i procent kontekstu, skrót ID sesji oraz opcjonalny alias są dostępne sparowanemu urządzeniu.
 
 Domyślnie limity są osobne dla każdego komputera. Dla tego samego konta wpisz w Usage → Account aliases identyczny pseudonim (np. personal) na obu komputerach. Dla różnych kont użyj różnych nazw. Nazwa dotyczy jednego aktywnego konta dostawcy na komputerze. Po zmianie konta zmień alias, zanim zaczniesz pracę. Następny pomiar zasili wskazany profil. Wspólny widok wybiera nowszy pomiar dla każdego okresu, bez sumowania. Nie używaj adresu e-mail ani klucza API jako aliasu.

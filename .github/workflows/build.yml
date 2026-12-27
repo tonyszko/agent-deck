@@ -1,7 +1,14 @@
 name: Build Agent Deck
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   package:
     strategy:
@@ -10,6 +17,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v6
       - uses: actions/setup-node@v4
         with:
@@ -17,9 +26,78 @@ jobs:
       - run: uv sync --frozen --python 3.12
       - run: npm --prefix dashboard ci
       - run: npm --prefix dashboard run build
+      - run: node --test browser-extension/extension.test.cjs
       - run: uv run --frozen pytest -q
       - run: uv run --frozen python packaging/build.py
+      - name: Package and test Windows ZIP
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./packaging/release-windows.ps1
+          Expand-Archive dist/AgentDeck-Windows-x64.zip -DestinationPath build/test-zip
+          uv run --frozen python tests/smoke_discovery.py build/test-zip/agentdeck/agentdeck.exe
+      - name: Package and test Omarchy installer
+        if: runner.os == 'Linux'
+        run: |
+          uv run --frozen python tests/smoke_discovery.py dist/linux/agentdeck/agentdeck
+          bash packaging/release-linux.sh
+          bash tests/installer-smoke.sh
       - uses: actions/upload-artifact@v4
         with:
           name: agentdeck-${{ runner.os }}
-          path: dist/
+          path: dist/AgentDeck-*-x64.${{ runner.os == 'Windows' && 'zip' || 'run' }}
+          if-no-files-found: error
+
+  assemble:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: agentdeck-*
+          merge-multiple: true
+          path: release
+      - name: Verify downloads and prepare release notes
+        run: bash packaging/assemble.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    needs: assemble
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    runs-on: ubuntu-latest
+    concurrency: agent-deck-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-bundle
+      - name: Publish verified packages for the pushed tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=$GITHUB_REF_NAME
+          [[ $tag =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          sha256sum --check AgentDeck-SHA256SUMS.txt
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists for $tag. Leaving it unchanged."
+            exit 0
+          fi
+          latest=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          newest=$(printf '%s\n' "$latest" "$tag" | sort -V | tail -1)
+          promote=false
+          if [[ $newest == "$tag" ]]; then promote=true; fi
+          gh release create "$tag" --verify-tag --latest="$promote" \
+            --title "Agent Deck $tag" --notes-file notes.md --generate-notes \
+            AgentDeck-Windows-x64.zip AgentDeck-Omarchy-x64.run AgentDeck-SHA256SUMS.txt \
+            overview.jpg usage-monitor.jpg

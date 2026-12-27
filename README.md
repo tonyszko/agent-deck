@@ -4,14 +4,14 @@ Turn a 15-key Elgato Stream Deck into a live task monitor for Codex, Claude Code
 
 [Polska instrukcja](README.pl.md) · [Roadmap and test log (Polish)](ROADMAP.md) · [MIT license](LICENSE)
 
-## Download Agent Deck v0.8.0
+## Download the latest release
 
 | Platform | Download | Get started |
 | --- | --- | --- |
-| Windows x64 | [Download ZIP](https://github.com/tonyszko/agent-deck/releases/download/v0.8.0/AgentDeck-Windows-0.8.0-x64.zip) | Extract the whole ZIP and run `.\agentdeck\agentdeck.exe serve` in PowerShell from the extracted folder. |
-| Omarchy x86_64 | [Download installer](https://github.com/tonyszko/agent-deck/releases/download/v0.8.0/AgentDeck-Omarchy-0.8.0-x64.run) | Run `bash AgentDeck-Omarchy-0.8.0-x64.run windows-pc` as your desktop user. Replace `windows-pc` with the other computer’s Tailscale name. |
+| Windows x64 | [Download ZIP](https://github.com/tonyszko/agent-deck/releases/latest/download/AgentDeck-Windows-x64.zip) | Extract the whole ZIP and run `.\agentdeck\agentdeck.exe serve` in PowerShell from the extracted folder. |
+| Omarchy x86_64 | [Download installer](https://github.com/tonyszko/agent-deck/releases/latest/download/AgentDeck-Omarchy-x64.run) | Run `bash AgentDeck-Omarchy-x64.run windows-pc` as your desktop user. Replace `windows-pc` with the other computer’s Tailscale name. |
 
-[Latest release and setup instructions](https://github.com/tonyszko/agent-deck/releases/latest) · [SHA-256 checksums for v0.8.0](https://github.com/tonyszko/agent-deck/releases/download/v0.8.0/SHA256SUMS.txt)
+[Latest release and setup instructions](https://github.com/tonyszko/agent-deck/releases/latest) · [SHA-256 checksums](https://github.com/tonyszko/agent-deck/releases/latest/download/AgentDeck-SHA256SUMS.txt)
 
 ## Screenshots
 
@@ -80,3 +80,14 @@ uv run --frozen python packaging/build.py
 ~~~
 
 Build the dashboard first. Stop any running copy in the output directory before packaging. Build separately on each target OS and keep the generated _internal directory beside the executable. Linux builds require binutils. Run `bash packaging/release-linux.sh` after packaging to produce the Linux archive and Omarchy installer. Run the installer as the desktop user with the Tailscale peer name, for example `bash AgentDeck-Omarchy-x64.run windows-pc`.
+
+## Publish a release
+
+Push one stable version tag of the form `vMAJOR.MINOR.PATCH` on the commit you want to ship. For example, after updating the project version and committing the changes, run
+
+~~~sh
+git tag -a v0.8.1 -m "Agent Deck v0.8.1"
+git push origin v0.8.1
+~~~
+
+GitHub Actions tests both packages and publishes a release with generated notes, screenshots and checksums. The highest stable version keeps the latest download links. Existing releases are left intact. Branch builds, pull requests and manual runs only produce test artifacts. Use the **release-bundle** artifact to inspect a build before tagging it.
