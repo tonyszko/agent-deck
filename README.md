@@ -1,0 +1,65 @@
+# Agent Deck
+
+Turn a 15-key Elgato Stream Deck into a live task monitor for Codex, Claude Code and other AI agents on Windows and Linux. See which session needs input, jump back to a local conversation, and clear finished work from the keys without losing it in the dashboard.
+
+[Polska instrukcja](README.pl.md) · [Roadmap and test log (Polish)](ROADMAP.md) · [MIT license](LICENSE)
+
+## What the keys do
+
+| Action | Result |
+| --- | --- |
+| Tap a session | Return to a supported local conversation or window, or see its details. |
+| Hold a Review key for 650 ms | Mark it reviewed. The next turn brings it back. |
+| Tap Attention or Review | Filter the first ten keys. Tap the same filter again to show all active tasks. |
+| Hold Settings | See account limits, reset times and context usage for each conversation. |
+
+Idle, unknown and offline sessions stay in the dashboard. Keys never approve an agent's requests. The hardware target is the **Stream Deck Original V2** (5 × 3, USB 0FD9:006D). You can also run the dashboard without hardware.
+
+## Run from source
+
+Install Git, [uv](https://docs.astral.sh/uv/) and Node.js 24 with npm. From a terminal, run
+
+~~~sh
+git clone https://github.com/tonyszko/agent-deck.git
+cd agent-deck
+uv sync --frozen --python 3.12
+npm --prefix dashboard ci
+npm --prefix dashboard run build
+uv run --frozen agentdeck serve --virtual
+~~~
+
+Open the [local dashboard](http://127.0.0.1:8765). Try Demo mode in Settings, then turn it off to see real sessions. For USB access, stop the virtual server and run `uv run --frozen agentdeck serve`. Close other software using the deck. Linux users may need the [USB rule](packaging/autostart/README.md).
+
+## Connect agents
+
+- **Codex Desktop** discovers existing and new conversations from local indexes and logs. These formats can change. Run `uv run agentdeck install-hooks codex` for additional approval and input signals.
+- **Claude Code** uses `uv run agentdeck install-hooks claude` for session events and the status line for usage. An existing custom status line needs [manual integration](docs/usage.md). Restart the client and review the hooks after installation.
+- **ChatGPT Web** uses an optional [Chrome or Edge extension](browser-extension/README.md). It detects activity in the browser only.
+- **Other tools** can publish events from a second terminal. Keep the same session ID across updates.
+
+~~~sh
+uv run agentdeck status build working --session web --task "Website"
+uv run agentdeck status build review --session web --task "Website"
+~~~
+
+Window switching depends on the client and desktop. Codex on Windows supports direct conversation links. Hyprland uses hyprctl. A terminal may only expose the containing window.
+
+## Share a deck across computers
+
+Run Agent Deck on both computers under the same Tailscale user. Check `uv run agentdeck devices`, then run `uv run agentdeck pair linux-pc` on Windows and `uv run agentdeck pair windows-pc` on Linux. Substitute the actual peer names. Leave both servers running and connect USB to either computer. Remote keys show details without controlling the other desktop.
+
+In [Usage Monitor](http://127.0.0.1:8765/#usage), give the same provider account the same alias on both machines. The newest reading wins for each five-hour or weekly limit. Context usage stays separate per conversation. Codex context is an estimate based on token counts. Claude Code reports its own percentage. Readings update as agents report activity.
+
+## Privacy
+
+Agent Deck stores its token, configuration and SQLite database in `~/.agentdeck`. Keep the dashboard on localhost (port 8765) and use a trusted single-user computer. Pairing shares task labels, status, timestamps, hashed session identifiers, account aliases and current usage with trusted peers over Tailscale (TCP 8766). Keep secrets out of task labels and URLs. Usage history stays local.
+
+## Test and package
+
+~~~sh
+uv run --frozen pytest -q
+node --test browser-extension/extension.test.cjs
+uv run --frozen python packaging/build.py
+~~~
+
+Build the dashboard first. Stop any running copy in the output directory before packaging. Build separately on each target OS and keep the generated _internal directory beside the executable. Linux builds require binutils. Run `bash packaging/release-linux.sh` after packaging to produce the Linux archive and Omarchy installer. Run the installer as the desktop user with the Tailscale peer name, for example `bash AgentDeck-Omarchy-x64.run windows-pc`.

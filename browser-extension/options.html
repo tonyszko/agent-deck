@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Agent Deck · Connection</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.55 system-ui; }
+  main { max-width: 32rem; margin: 10vh auto; padding: 1.5rem; }
+  input, button { font: inherit; border: 1px solid #8794a2; border-radius: .5rem; padding: .6rem 1rem; }
+  input { display: block; width: 100%; box-sizing: border-box; margin: .5rem 0 1rem; }
+  button { cursor: pointer; }
+  button[type=submit] { background: #136956; color: white; border-color: transparent; }
+  output { display: block; margin-top: 1rem; }
+</style>
+<main>
+  <h1>Connect to Agent Deck</h1>
+  <p>Start Agent Deck and paste the token from <code>~/.agentdeck/token</code>. It stays in this browser profile and authenticates requests to <code>127.0.0.1:8765</code>.</p>
+  <form>
+    <label>Local token <input type="password" autocomplete="off" required spellcheck="false"></label>
+    <button type="submit">Save token</button>
+    <button type="button" id="remove">Disconnect</button>
+  </form>
+  <output aria-live="polite"></output>
+</main>
+<script src="options.js"></script>
+</html>

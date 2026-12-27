@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+build/
+*.spec
+*.log
+.local/
+*.tsbuildinfo
+
+# Local profiles and credentials
+.agentdeck/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.pem
+*.key

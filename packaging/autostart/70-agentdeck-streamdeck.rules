@@ -1,0 +1,2 @@
+# Elgato Stream Deck Original V2 (0FD9:006D) for the active desktop user.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0fd9", ATTRS{idProduct}=="006d", TAG+="uaccess"
