@@ -4,6 +4,23 @@ Turn a 15-key Elgato Stream Deck into a live task monitor for Codex, Claude Code
 
 [Polska instrukcja](README.pl.md) · [Roadmap and test log (Polish)](ROADMAP.md) · [MIT license](LICENSE)
 
+## Download Agent Deck v0.8.0
+
+| Platform | Download | Get started |
+| --- | --- | --- |
+| Windows x64 | [Download ZIP](https://github.com/tonyszko/agent-deck/releases/download/v0.8.0/AgentDeck-Windows-0.8.0-x64.zip) | Extract the whole ZIP and run `.\agentdeck\agentdeck.exe serve` in PowerShell from the extracted folder. |
+| Omarchy x86_64 | [Download installer](https://github.com/tonyszko/agent-deck/releases/download/v0.8.0/AgentDeck-Omarchy-0.8.0-x64.run) | Run `bash AgentDeck-Omarchy-0.8.0-x64.run windows-pc` as your desktop user. Replace `windows-pc` with the other computer’s Tailscale name. |
+
+[Latest release and setup instructions](https://github.com/tonyszko/agent-deck/releases/latest) · [SHA-256 checksums for v0.8.0](https://github.com/tonyszko/agent-deck/releases/download/v0.8.0/SHA256SUMS.txt)
+
+## Screenshots
+
+| Dashboard and Stream Deck simulator | Usage Monitor |
+| --- | --- |
+| [![Simulated Stream Deck showing six tasks and their statuses](docs/screenshots/overview.jpg)](docs/screenshots/overview.jpg) | [![Codex and Claude Code limits, reset times and context usage by session](docs/screenshots/usage-monitor.jpg)](docs/screenshots/usage-monitor.jpg) |
+
+Both screenshots use demo data. Click either image to see it at full size.
+
 ## What the keys do
 
 | Action | Result |
