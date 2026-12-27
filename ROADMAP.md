@@ -1,4 +1,6 @@
-# Agent Deck 0.8.0
+# Agent Deck 0.8.1
+
+Wydanie 0.8.1 automatyzuje publikację pakietów Windows i Omarchy z tagów Git. Pakiet linuksowy korzysta z systemowej biblioteki libgcc, aby uniknąć konfliktu z wersją glibc na starszych systemach.
 
 Usage Monitor pokazuje pozostałe limity i okno kontekstowe. [Instrukcja i zasady synchronizacji](docs/usage.md).
 

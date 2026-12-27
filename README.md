@@ -86,8 +86,8 @@ Build the dashboard first. Stop any running copy in the output directory before 
 Push one stable version tag of the form `vMAJOR.MINOR.PATCH` on the commit you want to ship. For example, after updating the project version and committing the changes, run
 
 ~~~sh
-git tag -a v0.8.1 -m "Agent Deck v0.8.1"
-git push origin v0.8.1
+git tag -a v0.8.2 -m "Agent Deck v0.8.2"
+git push origin v0.8.2
 ~~~
 
 GitHub Actions tests both packages and publishes a release with generated notes, screenshots and checksums. The highest stable version keeps the latest download links. Existing releases are left intact. Branch builds, pull requests and manual runs only produce test artifacts. Use the **release-bundle** artifact to inspect a build before tagging it.

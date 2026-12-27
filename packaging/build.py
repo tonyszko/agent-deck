@@ -39,3 +39,8 @@ subprocess.run(
     ],
     check=True,
 )
+
+# The Ubuntu runner's libgcc requires glibc 2.35. Use the host runtime
+# so the same package can also run on systems with older glibc.
+if sys.platform == "linux":
+    (target / "agentdeck" / "_internal" / "libgcc_s.so.1").unlink(missing_ok=True)
