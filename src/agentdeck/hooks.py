@@ -141,11 +141,12 @@ def _statusline(config, uninstall):
 
 def install(agent: str, uninstall: bool = False) -> Path:
     """Merge into user settings, backing up the exact old bytes before replacement."""
+    if agent == "antigravity":
+        from .antigravity import install as install_agy
+
+        return install_agy(uninstall)
     path = _config(agent)
-    if path.is_symlink():
-        raise ValueError(f"Refusing to replace a symbolic link at {path}")
-    original = path.read_bytes() if path.exists() else None
-    config = {} if original is None else json.loads(original, object_pairs_hook=_unique)
+    original, config = _read(path)
     if (
         uninstall
         and isinstance(config, dict)
@@ -157,9 +158,23 @@ def install(agent: str, uninstall: bool = False) -> Path:
     _merge(config, agent, uninstall)
     if agent == "claude":
         _statusline(config, uninstall)
-    if json.dumps(config) == before:
-        return path
-    data = (json.dumps(config, indent=2, ensure_ascii=False) + "\n").encode()
+    if json.dumps(config) != before:
+        _write(path, original, config)
+    return path
+
+
+def _read(path):
+    if path.is_symlink():
+        raise ValueError(f"Refusing to replace a symbolic link at {path}")
+    original = path.read_bytes() if path.exists() else None
+    config = {} if original is None else json.loads(original, object_pairs_hook=_unique)
+    return original, config
+
+
+def _write(path, original, config):
+    data = (
+        json.dumps(config, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    ).encode()
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = None
     try:
@@ -181,7 +196,6 @@ def install(agent: str, uninstall: bool = False) -> Path:
     finally:
         if temp is not None:
             temp.unlink(missing_ok=True)
-    return path
 
 
 def _agent_pid(agent: str) -> int | None:
@@ -219,6 +233,10 @@ def _event(agent: str, raw: dict) -> dict | None:
 
 def receive(agent: str, usage=False) -> None:
     """Observe only. Leave stdout empty and never fail a tool call if the deck is offline."""
+    if agent == "antigravity":
+        from .antigravity import receive as receive_agy
+
+        return receive_agy(usage)
     try:
         stream = getattr(sys.stdin, "buffer", sys.stdin)
         raw = json.loads(stream.read(8 * 1024 * 1024))
@@ -244,24 +262,30 @@ def receive(agent: str, usage=False) -> None:
             payload = _event(agent, raw) if isinstance(raw, dict) else None
         if not payload:
             return
-        home = Path(os.environ.get("AGENTDECK_HOME", Path.home() / ".agentdeck"))
-        token = (home / "token").read_text(encoding="utf-8").strip()
-        if not token:
-            return
-        # A direct connection avoids proxy settings and never follows redirects.
-        conn = http.client.HTTPConnection("127.0.0.1", 8765, timeout=0.5)
-        try:
-            conn.request(
-                "POST",
-                "/api/usage" if usage else "/api/events",
-                json.dumps(payload).encode(),
-                {
-                    "Authorization": f"Bearer {token}",
-                    "Content-Type": "application/json",
-                },
-            )
-            conn.getresponse().close()
-        finally:
-            conn.close()
+        _post(payload, usage)
     except (OSError, ValueError, TypeError, RecursionError, http.client.HTTPException):
         return
+
+
+def _post(payload, usage=False):
+    home = Path(os.environ.get("AGENTDECK_HOME", Path.home() / ".agentdeck"))
+    token = (home / "token").read_text(encoding="utf-8").strip()
+    if not token:
+        return False
+    # A direct connection avoids proxy settings and never follows redirects.
+    conn = http.client.HTTPConnection("127.0.0.1", 8765, timeout=0.5)
+    try:
+        conn.request(
+            "POST",
+            "/api/usage" if usage else "/api/events",
+            json.dumps(payload).encode(),
+            {
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+            },
+        )
+        response = conn.getresponse()
+        response.close()
+        return response.status == 200
+    finally:
+        conn.close()

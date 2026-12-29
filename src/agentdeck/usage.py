@@ -9,7 +9,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
-PROVIDERS = ("codex", "claude")
+Provider = Literal["codex", "claude", "antigravity", "gemini-web"]
+PROVIDERS = ("codex", "claude", "antigravity", "gemini-web")
+LABELS = dict(zip(PROVIDERS, ("Codex", "Claude", "AGY", "Gemini")))
 
 
 class Strict(BaseModel):
@@ -23,7 +25,7 @@ class Window(Strict):
 
 
 class Sample(Strict):
-    agent: Literal["codex", "claude"]
+    agent: Provider
     ref: str = Field(pattern="^[0-9a-f]{64}$")
     at: FiniteFloat = Field(gt=0, lt=253402300800)
     context: FiniteFloat | None = Field(default=None, ge=0, le=100)
@@ -352,7 +354,7 @@ class Monitor:
                 "%H:%M" if w["reset"] - now < 86400 else "%d %b"
             )
             return tile(
-                agent.title() if summary else label + " left",
+                LABELS[agent] if summary else label + " left",
                 percent(left),
                 label + " " + reset if summary and left is not None else w["eta"],
                 left,
@@ -361,7 +363,7 @@ class Monitor:
 
         if not self.view:
             if pages == 1:
-                for idx, agent in zip((10, 14), PROVIDERS):
+                for idx, agent in zip((10, 14), self.deck.settings.meters):
                     choices = [
                         w
                         for p in profiles
@@ -373,7 +375,7 @@ class Monitor:
                         w = min(choices, key=lambda w: w["remaining"])
                         keys[idx] = window(agent, w, agent, True)
                     else:
-                        keys[idx] = tile(agent.title(), "—", "No data", action=agent)
+                        keys[idx] = tile(LABELS[agent], "—", "No data", action=agent)
             return
         agent = self.view
         choices = [p for p in profiles if p["agent"] == agent]
@@ -408,7 +410,7 @@ class Monitor:
                 else tile("Reset", "—")
             )
         keys[4] = tile(
-            agent.title(),
+            LABELS[agent],
             profile["name"],
             f"{self.account + 1}/{len(choices)}" if choices else "Account",
             action="account",
@@ -433,13 +435,15 @@ class Monitor:
                 )
             else:
                 keys[5 + i] = tile("Context", "—", "No data") if i == 0 else tile("")
-        other = "claude" if agent == "codex" else "codex"
+        other = PROVIDERS[(PROVIDERS.index(agent) + 1) % len(PROVIDERS)]
         keys[10:] = [
             tile("Back", "<", "Sessions", action="back"),
             tile("Context", f"{self.page + 1}/{n}", "Next", action="more"),
-            tile("Switch", other.title(), action=other),
+            tile("Switch", LABELS[other], action=other),
             tile("Usage", "Panel", action="panel"),
-            tile("Refresh", "Read", "Local", action="refresh"),
+            tile("Refresh", "Read", "Local", action="refresh")
+            if agent == "codex"
+            else tile("Settings", "Open", "Panel", action="setup"),
         ]
 
     def press(self, action):

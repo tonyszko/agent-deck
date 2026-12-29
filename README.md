@@ -1,6 +1,6 @@
 # Agent Deck
 
-Turn a 15-key Elgato Stream Deck into a live task monitor for Codex, Claude Code and other AI agents on Windows and Linux. See which session needs input, jump back to a local conversation, and clear finished work from the keys without losing it in the dashboard.
+Turn a 15-key Elgato Stream Deck into a live task monitor for Codex, Claude Code, Gemini Web, Antigravity CLI and other AI agents on Windows and Linux. See which session needs input, jump back to a local conversation, and clear finished work from the keys without losing it in the dashboard.
 
 [Polska instrukcja](README.pl.md) · [Roadmap and test log (Polish)](ROADMAP.md) · [MIT license](LICENSE)
 
@@ -51,7 +51,8 @@ Open the [local dashboard](http://127.0.0.1:8765). Try Demo mode in Settings, th
 
 - **Codex Desktop** discovers existing and new conversations from local indexes and logs. These formats can change. Run `uv run agentdeck install-hooks codex` for additional approval and input signals.
 - **Claude Code** uses `uv run agentdeck install-hooks claude` for session events and the status line for usage. An existing custom status line needs [manual integration](docs/usage.md). Restart the client and review the hooks after installation.
-- **ChatGPT Web** uses an optional [Chrome or Edge extension](browser-extension/README.md). It detects activity in the browser only.
+- **Antigravity CLI** supports Google sign-in, session events, tool approvals, context usage and Gemini quota windows. Follow the [Google AI setup guide](docs/google.md).
+- **Gemini Web and ChatGPT Web** use the [Chrome or Edge extension](browser-extension/README.md). Reload the extension after updating. Gemini Web usage detection is experimental and needs an open Usage limits dialog.
 - **Other tools** can publish events from a second terminal. Keep the same session ID across updates.
 
 ~~~sh
@@ -86,8 +87,8 @@ Build the dashboard first. Stop any running copy in the output directory before 
 Push one stable version tag of the form `vMAJOR.MINOR.PATCH` on the commit you want to ship. For example, after updating the project version and committing the changes, run
 
 ~~~sh
-git tag -a v0.8.2 -m "Agent Deck v0.8.2"
-git push origin v0.8.2
+git tag -a v0.8.3 -m "Agent Deck v0.8.3"
+git push origin v0.8.3
 ~~~
 
 GitHub Actions tests both packages and publishes a release with generated notes, screenshots and checksums. The highest stable version keeps the latest download links. Existing releases are left intact. Branch builds, pull requests and manual runs only produce test artifacts. Use the **release-bundle** artifact to inspect a build before tagging it.

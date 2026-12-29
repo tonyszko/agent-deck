@@ -229,14 +229,16 @@ def render_key(key: Tile, frame: int = 0) -> Image.Image:
         image = _surface(accent, False).copy()
         draw = ImageDraw.Draw(image)
         draw.rounded_rectangle(_points(7, 9, 9, 17), radius=SCALE, fill=accent)
-        agent = _fit(_text(key.get("agent"), "Agent").upper(), _font(9, True), 51)
+        name = _text(key.get("agent"), "Agent")
+        name = {"antigravity": "AGY", "gemini-web": "Gemini"}.get(name, name)
+        agent = _fit(name.upper(), _font(9, True), 51)
         if key.get("device"):
             agent = _fit(_text(key["device"]).upper(), _font(9, True), 51)
         draw.text(_points(13, 13), agent, font=_font(9, True), fill=MUTED, anchor="lm")
         title_font = _font(12, True)
         title = _text(key.get("title"), "Untitled")
-        if key.get("device"):
-            title = _text(key.get("agent"), "Agent") + " " + title
+        if key.get("device") and not title.lower().startswith(name.lower()):
+            title = name + " " + title
         lines = _title_lines(title, title_font, 57)
         for index, line in enumerate(lines):
             y = 35 if len(lines) == 1 else 28 + index * 14

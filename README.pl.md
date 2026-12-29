@@ -34,11 +34,17 @@ Lista zawiera niearchiwalne rozmowy Desktop i starsze wpisy vscode bez oznaczeni
 
 Podstawowe wykrywanie Desktop działa bez instalowania hooks. Dodatkowe zdarzenia z hooks pomagają wykryć oczekiwanie na zgodę lub odpowiedź. Rozmowy dostępne wyłącznie w chmurze nie są odpytywane.
 
+## Google AI Pro
+
+[Instrukcja Google](docs/google.md) obejmuje Antigravity CLI i Gemini Web. Po zalogowaniu przez `agy login` zainstaluj `agentdeck install-hooks antigravity` i uruchom ponownie CLI. Polecenie `agentdeck refresh-antigravity` pobiera aktualne limity. W Chrome lub Edge odśwież rozszerzenie i zezwól na dostęp do Gemini. Eksperymentalny odczyt limitów w przeglądarce wymaga otwarcia okna limitów w zapisanej rozmowie.
+
+W Usage Monitor → Stream Deck shortcuts wybierz dwa liczniki. Wprowadź taki sam alias na obu komputerach, jeśli używasz tego samego konta. Limity Gemini Web i Antigravity pozostają osobne.
+
 ## Podłączenie agentów
 
 1. Uruchom polecenia z katalogu programu. Na Windows dodaj prefiks `.\` i rozszerzenie `.exe`, na Linuxie użyj `./agentdeck`.
 2. `agentdeck install-hooks codex` i `agentdeck install-hooks claude` dodają lokalne obserwatory. Po przeniesieniu programu ponów instalację. Uruchom ponownie aplikacje i sprawdź wpisy w `/hooks`. W Codex zatwierdź zaufanie do wpisów Agent Deck po ich sprawdzeniu. Szczegóły i usuwanie opisuje [instrukcja integracji](docs/hooks.md).
-3. [Rozszerzenie ChatGPT Web](browser-extension/README.md) wymaga ręcznego włączenia w Chrome lub Edge. Rozpoznaje generowanie na podstawie kontrolek rozmowy. Nie monitoruje aplikacji ChatGPT Desktop.
+3. [Rozszerzenie ChatGPT Web i Gemini Web](browser-extension/README.md) wymaga ręcznego włączenia w Chrome lub Edge. Rozpoznaje generowanie na podstawie kontrolek rozmowy. Nie monitoruje aplikacji ChatGPT Desktop.
 4. W Settings dodaj ID i nazwę własnego agenta, a następnie wysyłaj zdarzenia. Pierwsze zdarzenie z nowym ID również rejestruje agenta.
 
 ```powershell

@@ -12,7 +12,7 @@ async function configure(token) {
         return;
       }
       await storage.set({ token });
-      feedback.textContent = "Saved. Reload your ChatGPT conversation tabs.";
+      feedback.textContent = "Saved. Reload your ChatGPT and Gemini conversation tabs.";
     } else {
       await storage.remove("token");
       feedback.textContent = "Disconnected. Token removed.";

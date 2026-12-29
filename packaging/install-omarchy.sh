@@ -25,6 +25,7 @@ fi
 bash packaging/autostart/omarchy.sh "$exe"
 if command -v codex >/dev/null; then "$exe" install-hooks codex; fi
 if command -v claude >/dev/null; then "$exe" install-hooks claude; fi
+if command -v agy >/dev/null; then "$exe" install-hooks antigravity; fi
 rule=70-agentdeck-streamdeck.rules
 if ! cmp -s "packaging/autostart/$rule" "/etc/udev/rules.d/$rule"; then
     if [[ -t 0 ]] && read -r -p 'Install the USB permission rule for Elgato 0FD9:006D using sudo? [y/N] ' choice && [[ $choice == [yY] ]]; then

@@ -18,6 +18,7 @@ from .usage import Sample
 
 class Change(BaseModel):
     accounts: dict[str, str] | None = None
+    meters: list[str] | None = None
     agents: list[Agent] | None = None
     demo: bool | None = None
     brightness: int | None = Field(default=None, ge=0, le=100)

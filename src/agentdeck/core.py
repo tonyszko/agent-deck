@@ -9,7 +9,9 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, Field, model_validator
 
-from .usage import Monitor
+from .usage import Monitor, Provider
+
+GOOGLE_AGENTS = {"antigravity": "Antigravity CLI", "gemini-web": "Gemini Web"}
 
 Status = Literal[
     "working", "approval", "input", "review", "error", "idle", "unknown", "offline"
@@ -25,7 +27,10 @@ class Agent(BaseModel):
 
 
 class Settings(BaseModel):
-    accounts: dict[Literal["codex", "claude"], str] = {}
+    accounts: dict[Provider, str] = {}
+    meters: list[Provider] = Field(
+        default=["codex", "claude"], min_length=2, max_length=2
+    )
     brightness: int = Field(default=70, ge=0, le=100)
     agents: list[Agent] = [
         Agent(id=k, name=v)
@@ -33,6 +38,7 @@ class Settings(BaseModel):
             ("codex", "Codex"),
             ("claude", "Claude Code"),
             ("chatgpt", "ChatGPT"),
+            *GOOGLE_AGENTS.items(),
         ]
     ]
 
@@ -46,6 +52,8 @@ class Settings(BaseModel):
             raise ValueError("Invalid account alias")
         if len({a.id for a in self.agents}) != len(self.agents):
             raise ValueError("Duplicate agent ID")
+        if self.meters[0] == self.meters[1]:
+            raise ValueError("Duplicate usage shortcut")
         return self
 
 
@@ -99,9 +107,16 @@ class Deck:
             raise ValueError("Invalid Agent Deck token")
         self.config = home / "config.yaml"
         if self.config.exists():
-            self.settings = Settings.model_validate(
-                yaml.safe_load(self.config.read_text("utf8"))
-            )
+            config = yaml.safe_load(self.config.read_text("utf8"))
+            self.settings = Settings.model_validate(config)
+            # Profiles created before 0.8.2 lack both Google adapters.
+            if "meters" not in config:
+                existing = {a.id for a in self.settings.agents}
+                self.settings.agents.extend(
+                    Agent(id=k, name=v)
+                    for k, v in GOOGLE_AGENTS.items()
+                    if k not in existing
+                )
         else:
             self.save(Settings())
         self.db = sqlite3.connect(home / "deck.sqlite", check_same_thread=False)
@@ -159,6 +174,7 @@ class Deck:
                 self.save(
                     Settings(
                         accounts=self.settings.accounts,
+                        meters=self.settings.meters,
                         agents=self.settings.agents + [Agent(id=e.agent, name=e.agent)],
                         brightness=self.settings.brightness,
                     )
@@ -455,6 +471,11 @@ class Deck:
 
                     webbrowser.open("http://127.0.0.1:8765/#usage")
                     return "Usage panel"
+                if key["action"] == "setup":
+                    import webbrowser
+
+                    webbrowser.open("http://127.0.0.1:8765/#settings")
+                    return "Opened settings"
                 return self.usage.press(key["action"])
             if kind == "settings" and long:
                 return self.usage.press("codex")

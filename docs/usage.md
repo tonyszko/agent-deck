@@ -2,11 +2,15 @@
 
 [Panel Usage](http://127.0.0.1:8765/#usage) pokazuje pozostały limit konta oraz zajętość kontekstu każdej rozmowy. To różne miary. Wartości są ostatnimi odczytami dostawcy. Nie pozwalają wyliczyć stałej liczby pozostałych wiadomości.
 
+## Google AI Pro od wersji 0.8.2
+
+[Antigravity CLI i Gemini Web](google.md) mają osobne odczyty, nawet przy identycznym aliasie. Oba urządzenia muszą obsługiwać 0.8.2, aby przekazywać pomiary Google. Z wersją 0.8.1 nadal działają sesje i liczniki Claude oraz Codex. Brak danych oznacza brak wiarygodnego pomiaru. W Gemini Web nie wyliczamy zajętości kontekstu.
+
 ## Stream Deck
 
-- Jeśli zadania mieszczą się na jednej stronie, dolny lewy klawisz otwiera Codex, prawy Claude. Skrót pokazuje najmniejszy dostępny procent z okien 5 h i 7 dni oraz godzinę lub datę resetu. W widoku wielostronicowym zostają strzałki. Przytrzymanie Settings przez 650 ms otwiera monitor.
+- Jeśli zadania mieszczą się na jednej stronie, skrajne klawisze dolnego rzędu otwierają wybrane liczniki (domyślnie Codex i Claude Code). Wybór zmienisz w Usage Monitor → Stream Deck shortcuts. Switch przełącza między czterema dostawcami. Skrót pokazuje najmniejszy dostępny procent z okien 5 h i 7 dni oraz godzinę lub datę resetu. W widoku wielostronicowym zostają strzałki. Przytrzymanie Settings przez 650 ms otwiera monitor.
 - Góra pokazuje pozostałe procenty i odliczanie dla obu okresów, czasy resetu w lokalnej strefie i przycisk zmiany konta. Brak danych lub miniony reset daje kreskę do kolejnego odczytu. Progi ostrzeżeń to 25% (żółty), 10% (pomarańczowy) i 5% (pulsujący czerwony).
-- Środkowy rząd pokazuje procent zajętego kontekstu sesji wybranego dostawcy od najnowszego pomiaru. Kolor ostrzega o pozostałym miejscu. Pełne etykiety, źródła i daty odczytu są w panelu. Na dole są powrót, następne konteksty, zmiana dostawcy, panel i ponowny odczyt lokalnych dzienników Codexa. Odświeżenie nie wysyła zapytania do modelu.
+- Środkowy rząd pokazuje procent zajętego kontekstu sesji wybranego dostawcy od najnowszego pomiaru. Kolor ostrzega o pozostałym miejscu. Pełne etykiety, źródła i daty odczytu są w panelu. Na dole są powrót, następne konteksty, zmiana dostawcy, panel i ponowny odczyt lokalnych dzienników Codexa lub ustawienia dla innych dostawców. Odświeżenie nie wysyła zapytania do modelu.
 - Wykres i lista pokazują historię lokalną. Zapisywane jest do 250 odczytów na okres i alias. Panel pobiera do 1000 ostatnich próbek łącznie. Historia nie jest rozsyłana.
 
 ## Źródła

@@ -122,6 +122,7 @@ class Tile(Reference):
 
 
 class Packet(Strict):
+    google: bool = False
     usage: list[Sample] | None = Field(default=None, max_length=11000)
     version: Literal[1]
     sender: str = Field(min_length=1, max_length=100)
@@ -167,6 +168,7 @@ class ExchangeHandler(BaseHTTPRequestHandler):
                 self.send_response(204)
                 self.send_header("Agent-Deck-Node", mesh.me["id"])
                 self.send_header("Agent-Deck-Usage", "1")
+                self.send_header("Agent-Deck-Google", "1")
                 self.end_headers()
                 return
             if not 0 < n <= LIMIT:
@@ -179,7 +181,9 @@ class ExchangeHandler(BaseHTTPRequestHandler):
                 return self.send_error(400)
             mesh.accept(peer, raw)
             response = mesh.packet(
-                peer["id"], usage=self.headers.get("Agent-Deck-Usage") == "1"
+                peer["id"],
+                usage=self.headers.get("Agent-Deck-Usage") == "1",
+                google=self.headers.get("Agent-Deck-Google") == "1",
             )
         except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
             return self.send_error(400)
@@ -201,6 +205,7 @@ class Mesh:
         self.pending = {}
         self.hidden = {}
         self.supports_usage = set()
+        self.supports_google = set()
         self.server = None
         self.status = "Local only"
         self.stop_event = threading.Event()
@@ -222,6 +227,7 @@ class Mesh:
                 {
                     "name": p["name"],
                     "usage": k in self.supports_usage,
+                    "googleUsage": k in self.supports_google,
                     "online": time.monotonic() - self.last.get(k, -100) < 15,
                 }
                 for k, p in self.peers.items()
@@ -236,16 +242,25 @@ class Mesh:
             if not v.get("peer") and v["agent"] in enabled
         }
 
-    def packet(self, peer_id, usage=False):
+    def packet(self, peer_id, usage=False, google=False):
         with self.deck.lock:
             if peer_id not in self.peers:
                 raise ValueError("Unpaired")
             local = self.local()
+            extra = {}
+            if usage:
+                samples = self.deck.usage.export(local)
+                # Older nodes reject the entire packet on unknown sample types.
+                if google:
+                    extra["google"] = True
+                else:
+                    samples = [s for s in samples if s["agent"] in ("claude", "codex")]
+                extra["usage"] = samples
             return json.dumps(
                 {
                     "version": 1,
                     "sender": self.me["id"],
-                    **({"usage": self.deck.usage.export(local)} if usage else {}),
+                    **extra,
                     "sent": time.time_ns(),
                     "sessions": [
                         {
@@ -280,6 +295,10 @@ class Mesh:
                 return
             self.last[node] = now
             self.order[node] = packet.sent
+            if packet.google and packet.usage is not None:
+                self.supports_google.add(node)
+            else:
+                self.supports_google.discard(node)
             if packet.usage is not None:
                 self.supports_usage.add(node)
                 self.deck.usage.remote[node] = (peer["name"], packet.usage)
@@ -333,6 +352,7 @@ class Mesh:
                 ):
                     self.deck.usage.remote.pop(node, None)
                     self.supports_usage.discard(node)
+                    self.supports_google.discard(node)
             for i, item in list(self.deck.slots.items()):
                 node = item.get("peer")
                 if not node:
@@ -360,9 +380,15 @@ class Mesh:
                 "POST",
                 "/v1/sync",
                 self.packet(
-                    peer["id"], usage=hello.getheader("Agent-Deck-Usage") == "1"
+                    peer["id"],
+                    usage=hello.getheader("Agent-Deck-Usage") == "1",
+                    google=hello.getheader("Agent-Deck-Google") == "1",
                 ),
-                {"Content-Type": "application/json", "Agent-Deck-Usage": "1"},
+                {
+                    "Content-Type": "application/json",
+                    "Agent-Deck-Usage": "1",
+                    "Agent-Deck-Google": "1",
+                },
             )
             resp = conn.getresponse()
             if resp.status != 200:

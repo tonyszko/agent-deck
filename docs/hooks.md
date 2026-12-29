@@ -1,4 +1,8 @@
-# Codex and Claude Code hooks
+# Agent hooks
+
+For Antigravity CLI see [Google AI setup](google.md).
+
+## Codex and Claude Code
 
 Since 0.8 Claude installation also adds an Agent Deck statusLine if the setting is free. Existing custom commands are preserved. The status line sends numeric usage metadata to the local /api/usage endpoint. See [Usage Monitor](usage.md).
 
