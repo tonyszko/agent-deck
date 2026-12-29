@@ -202,3 +202,52 @@ def test_refresh(tmp_path, monkeypatch, fallback):
     agy.refresh()
     assert run.call_args.args[0] == [binary, "usage", "--json"]
     assert post.call_args.args[0]["windows"][0]["used"] == 30
+
+
+@pytest.mark.parametrize("reviewed", [False, True])
+def test_late_statusline_after_stop(tmp_path, monkeypatch, reviewed):
+    from agentdeck.core import Deck, Event
+    from agentdeck.usage import Sample
+
+    deck = Deck(tmp_path)
+
+    def deliver(payload, usage=False):
+        if usage:
+            deck.usage.record(Sample.model_validate(payload))
+        else:
+            deck.event(Event.model_validate(payload))
+        return True
+
+    def send(data, line=False):
+        monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(data)))
+        hooks.receive("antigravity", usage=line)
+
+    monkeypatch.setattr(hooks, "_post", deliver)
+    monkeypatch.setattr(hooks, "_agent_pid", lambda name: 234)
+    hook = {"conversationId": "test", "cwd": "project"}
+    start = hook | {"hookEventName": "PreInvocation"}
+    line = {
+        "conversation_id": "test",
+        "agent_state": "working",
+        "context_window": {"used_percentage": 3.53},
+    }
+    try:
+        send(start)
+        send(line | {"tool_confirmation_pending": True}, True)
+        assert deck.snapshot()["sessions"][0]["status"] == "approval"
+        send(line, True)
+        assert deck.snapshot()["sessions"][0]["status"] == "working"
+        send(hook | {"hookEventName": "Stop", "fullyIdle": True})
+        if reviewed:
+            deck.press(0, True)
+        ended = deck.snapshot()["sessions"][0]
+        send(line | {"context_window": {"used_percentage": 4.82}}, True)
+        after = deck.snapshot()["sessions"][0]
+        assert after["updated"] == ended["updated"]
+        assert after["status"] == ("reviewed" if reviewed else "review")
+        assert after["context"]["used"] == 4.82
+        assert "statusline" not in after
+        send(start)
+        assert deck.snapshot()["sessions"][0]["status"] == "working"
+    finally:
+        deck.db.close()

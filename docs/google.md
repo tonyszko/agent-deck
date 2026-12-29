@@ -1,4 +1,6 @@
-# Google AI in Agent Deck 0.8.2
+# Google AI in Agent Deck
+
+Use 0.8.3 or later for Antigravity CLI. Version 0.8.2 could revert a completed turn to Working when a status line update arrived after Stop.
 
 Use the Google account that owns your plan. Agent Deck keeps Antigravity and Gemini Web readings separate, including when you use the same account on both. An empty meter means that no supported current reading is available.
 

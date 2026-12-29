@@ -125,6 +125,8 @@ def event(raw, statusline):
         return None
     title = PureWindowsPath(raw.get("cwd") or "").name or "Antigravity"
     item = {"agent": AGENT, "id": session, "title": title[:100], "status": status}
+    if statusline:
+        item["statusline"] = True
     if pid:
         item["pid"] = pid
     return item

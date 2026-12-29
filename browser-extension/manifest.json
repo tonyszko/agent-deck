@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Agent Deck for ChatGPT and Gemini",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Show ChatGPT and Gemini conversation activity and supported Gemini usage readings on your local Agent Deck.",
   "permissions": ["storage"],
   "host_permissions": ["http://127.0.0.1/*"],

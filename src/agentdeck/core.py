@@ -58,6 +58,7 @@ class Settings(BaseModel):
 
 
 class Event(BaseModel):
+    statusline: bool = Field(default=False, exclude=True)
     id: str = Field(min_length=1, max_length=200)
     agent: str = Field(pattern=r"^[a-zA-Z0-9_.-]{1,48}$")
     title: str = Field(min_length=1, max_length=100)
@@ -200,6 +201,15 @@ class Deck:
                     i for i in range(len(self.slots) + 1) if i not in self.slots
                 )
             old = self.slots.get(slot, {})
+            # Antigravity can finish a status-line redraw after the Stop hook.
+            # Only a new invocation may reopen the completed turn. The usage
+            # sample is handled separately, even when this event is ignored.
+            if (
+                e.agent == "antigravity"
+                and e.statusline
+                and old.get("status") in ("review", "reviewed", "error", "idle")
+            ):
+                return True
             if old.get("status") == "reviewed":
                 # Discovery replays the last completed turn on restart. Hooks can
                 # also deliver duplicate Stop events without a turn timestamp.
